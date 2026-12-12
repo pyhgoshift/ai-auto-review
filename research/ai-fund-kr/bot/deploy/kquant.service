@@ -1,0 +1,25 @@
+# /etc/systemd/system/kquant.service
+# 설치: sudo cp deploy/kquant.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now kquant
+# 로그: journalctl -u kquant -f
+[Unit]
+Description=kquant KRX rule-based trading bot (paper/mock first)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kquant
+WorkingDirectory=/opt/kquant
+EnvironmentFile=/opt/kquant/.env
+Environment=TZ=Asia/Seoul
+ExecStart=/opt/kquant/.venv/bin/python -m kquant run
+Restart=always
+RestartSec=30
+# 최소 권한
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/kquant/var
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

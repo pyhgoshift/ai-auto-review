@@ -1,0 +1,9 @@
+pandas>=2.0
+numpy>=1.24
+requests>=2.31
+PyYAML>=6.0
+python-dotenv>=1.0
+finance-datareader>=0.9.90   # 과거 일봉 (1순위)
+pykrx>=1.0.45                # 과거 일봉 (2순위, KRX)
+exchange_calendars>=4.5      # KRX 휴장일 (XKRX), 없으면 평일 + config 휴일 목록으로 대체
+pytest>=7.0
