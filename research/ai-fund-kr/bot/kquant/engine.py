@@ -190,6 +190,8 @@ class Engine:
         for t in [t for t in pos if t not in bal.holdings and not any(o["ticker"] == t for o in self.st["open_orders"])]:
             pos.pop(t)   # 이미 청산된 포지션 정리
         for t, h in bal.holdings.items():
+            if t in self.st["intraday"]:
+                continue   # 장중 계층(realtime/loop.py)이 자체 스톱·당일 청산으로 관리
             meta = pos.get(t)
             if meta is None:   # 봇이 모르는 보유분(수동 매수 등) → 보호 스톱 부여 후 경고
                 meta = pos[t] = {"strategy": "calm", "entry_price": h.avg_price, "stop": h.avg_price * 0.92,

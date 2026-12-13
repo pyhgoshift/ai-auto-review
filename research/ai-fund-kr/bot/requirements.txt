@@ -7,3 +7,6 @@ finance-datareader>=0.9.90   # 과거 일봉 (1순위)
 pykrx>=1.0.45                # 과거 일봉 (2순위, KRX)
 exchange_calendars>=4.5      # KRX 휴장일 (XKRX), 없으면 평일 + config 휴일 목록으로 대체
 pytest>=7.0
+# 선택: 장중(분봉) 계층
+websockets>=12.0             # KIS 실시간 WebSocket (python -m kquant intraday)
+anthropic>=2.0               # realtime.use_llm: true 일 때만 (Claude Haiku 5.5 심사기)

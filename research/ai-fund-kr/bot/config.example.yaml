@@ -57,6 +57,30 @@ disclosure:
   lookback_days: 90          # 최근 N일 내 아래 공시가 있으면 매매 금지
   keywords: ["전환사채", "신주인수권부사채", "유상증자", "물적분할", "감자", "상장폐지", "관리종목", "회생절차", "감사의견"]
 
+realtime:                    # 장중(분봉) 계층 - kquant/realtime/
+  tickers: ["069500", "229200"]   # 일봉 전략 보유 종목과 겹치면 그 종목은 장중 진입하지 않음
+  entry_window: ["09:30", "14:30"]  # 장중 신규 진입 허용(첫 30분 변동성·마감 전 제외)
+  flatten_at: "15:10"        # 장중 포지션 당일 청산 시각(오버나잇 금지)
+  horizon_min: 30            # 예측 지평(분): confidence = P(30분 뒤 비용 차감 수익 > 0)
+  label_cost_pct: 0.25       # 라벨 기준 왕복 비용(%) - 수수료·세금·슬리피지 합
+  enter_confidence: 0.80     # 진입: confidence > 0.80
+  min_setup_quality: 2       #       setup_quality ≥ 2, direction=long, flow_alert=거짓, risk_state=safe
+  escalate_below: 0.60       # 보유/long 종목 confidence < 0.60 → 상위 검토(해당 종목 신규 진입 중지)
+  require_calibration: true  # 보정 전에는 진입 금지(섀도 모드). false는 paper 모드에서만 허용
+  calibration_min_samples: 200
+  kelly_mult: 0.25           # 보정 확률 기반 켈리의 1/4
+  payoff_ratio: 1.5          # 평균이익/평균손실(R) 추정치 - 복기 데이터로 갱신 (추정)
+  stop_atr_mult: 2.0         # 스톱 = 진입가 − max(1분 ATR×2, 최소 틱)
+  min_stop_ticks: 5
+  min_exec_strength: 110     # 체결강도(%) 기준
+  max_spread_ticks: 2
+  imbalance_alert: -0.6      # 5호가 매도잔량 우위가 이보다 크면 flow_alert
+  min_dist_to_limit_pct: 3.0 # 상·하한가까지 3% 미만이면 flow_alert
+  max_snapshot_age_sec: 90
+  use_llm: false             # true면 Claude Haiku 5.5가 코드 후보를 한 번 더 거름(보수적으로만)
+  llm_timeout_sec: 8
+  llm_max_calls_per_day: 300
+
 backtest:
   start: "2018-01-01"
   train_years: 3

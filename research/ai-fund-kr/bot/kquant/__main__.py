@@ -5,6 +5,8 @@ python -m kquant job premarket       # 작업 1회 실행: premarket | entries |
 python -m kquant status              # 상태·국면·보유·정지 사유 출력
 python -m kquant resume --confirm    # 비상정지 후 사람이 수동 재개
 python -m kquant backtest [--demo]   # 워크포워드 검증 (--demo: 가상 데이터로 동작 확인만)
+python -m kquant intraday [--demo | --replay FILE]   # 장중 분봉 계층 (기본: KIS 실시간, 이벤트 기록)
+python -m kquant review [--day YYYY-MM-DD] [--fit]  # 16:30 장후 복기(브라이어), --fit: 보정기 재학습(사람이 주 1회)
 """
 from __future__ import annotations
 
@@ -101,6 +103,12 @@ def main(argv=None) -> int:
     rs.add_argument("--confirm", action="store_true")
     bt = sub.add_parser("backtest")
     bt.add_argument("--demo", action="store_true", help="가상 데이터로 파이프라인만 점검(성과 판단 금지)")
+    it = sub.add_parser("intraday")
+    it.add_argument("--demo", action="store_true", help="가상 체결로 파이프라인 점검(성과 판단 금지)")
+    it.add_argument("--replay", default=None, help="기록된 이벤트 JSONL 재생")
+    rv = sub.add_parser("review")
+    rv.add_argument("--day", default=None)
+    rv.add_argument("--fit", action="store_true", help="누적 라벨로 확률 보정기 재학습(사람이 명시할 때만)")
     a = ap.parse_args(argv)
     cfg = load_config(a.config)
 
@@ -135,6 +143,12 @@ def main(argv=None) -> int:
         out = Path(cfg["state_dir"]) / f"exam_report{'_demo' if a.demo else ''}.md"
         out.write_text(rep, encoding="utf-8")
         print(rep, f"\n\n저장: {out}", sep="")
+    elif a.cmd == "intraday":
+        from .realtime.cli import run_intraday
+        run_intraday(cfg, demo=a.demo, replay=a.replay)
+    elif a.cmd == "review":
+        from .realtime.cli import run_review
+        print(run_review(cfg, a.day, a.fit))
     return 0
 
 

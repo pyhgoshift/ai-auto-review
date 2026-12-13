@@ -26,6 +26,7 @@ kquant/
 ├── state.py           상태 JSON(원자적 저장) + 매매 일지 CSV
 ├── engine.py          장전 준비 → 진입/청산 → 장중 감시 → 장후 정산
 ├── backtest.py        일봉 백테스트 + 워크포워드(학습→시험→숨김 구간)
+├── realtime/          장중 분봉 계층: 상태 엔진·결정 스키마·보정·복기 (아래 절)
 └── __main__.py        CLI + 스케줄러
 ```
 
@@ -57,6 +58,63 @@ python -m kquant resume --confirm       # 비상정지 후 수동 재개
 ```
 
 `mode`는 단계적으로 올린다: `paper`(로컬) → `kis_mock`(한국투자 모의투자 30거래일) → `live`(승인 후).
+
+## 장중(분봉) 계층 — `kquant/realtime/` (`../PROMPT_KR_v2_agent.md`의 반사 계층)
+
+```
+KIS WebSocket(체결 H0STCNT0·호가 H0STASP0) ─▶ events ─▶ state_engine ─▶ scorer(+보정기, +선택 LLM)
+      │ (원본 이벤트 기록 var/realtime/ticks_*.jsonl)        │ 1분봉·스냅샷(≤400토큰)   │ Decision(JSON Schema)
+      ▼                                                    ▼                          ▼
+   replay 재생 ◀──────────────────────────────  schema.entry_gate → size_qty → risk.pre_order_check → broker
+                                                                    └▶ escalation(상위 검토) / brier(16:30 복기)
+```
+
+| 파일 | 역할 |
+|---|---|
+| `events.py` | Trade·Book·Status 이벤트, JSONL 직렬화(리플레이용) |
+| `bars.py` | 체결 → 1분봉. 경계를 지난 다음 이벤트가 와야 봉이 닫힘, 역행·늦은 체결은 버림 |
+| `kis_ws.py` | KIS 실시간 파서(순수 함수, 테스트됨)와 비동기 구독 클라이언트(PINGPONG 응답) |
+| `state_engine.py` | 봉 마감 시점 스냅샷: 중간가, 스프레드(틱), 5호가 불균형, 체결강도, VWAP 괴리, 5·30분 수익률, 5/20MA, 거래량비, 실현변동성, 1분 ATR, 상·하한가 거리, VI 등 플래그, 보유·당일손익·낙폭 |
+| `schema.py` | 결정 스키마(JSON Schema, 추가 필드 금지), 진입 게이트, ¼켈리·1%·20% 사이징, 상위 검토 판정 |
+| `scorer.py` | 결정론적 코드 점수기 + 플랫(Platt) 확률 보정기(표본 200건 이상일 때만) |
+| `llm_judge.py` | 선택: Claude Haiku 5.5 심사기(구조화 출력, 8초 시간 초과, 실패 시 코드 판단) |
+| `brier.py` | 예측·봉·체결 기록, 30분 뒤 비용 차감 수익으로 라벨, 브라이어 점수·신뢰도 구간 보고서 |
+| `loop.py` | 장중 러너(진입·스톱·15:10 당일 청산·잔고 대조·비상정지), 가상 이벤트 생성기 |
+| `cli.py` | `intraday`(실시간/`--replay`/`--demo`), `review`(복기, `--fit` 보정기 재학습) |
+
+```bash
+python -m kquant intraday --demo           # 가상 체결로 파이프라인 점검 (var/demo_intraday, 성과 아님)
+python -m kquant intraday                  # mode: kis_mock → KIS 실시간 구독, 원본 이벤트 기록
+python -m kquant intraday --replay var/realtime/ticks_2026-12-14.jsonl   # 기록 재생(paper)
+python -m kquant review                    # 16:30 장후 복기 → var/review_YYYY-MM-DD.md
+python -m kquant review --fit              # (사람이 주 1회) 누적 라벨로 확률 보정기 재학습
+```
+
+**진입 조건(모두 코드)**: direction=long, setup_quality≥2, confidence>0.80, flow_alert=거짓, risk_state=safe,
+regime≠freefall, **확률 보정 완료**, 진입 시간 09:30~14:30, 같은 날 청산한 종목 아님, 일봉 전략 보유 종목 아님
+→ 그다음 기존 `risk.pre_order_check`(낙폭 15%·당일손실 3%·거래당 1%·비중 20%·지정가·주문시간·시세 60초·금지목록·정지 스위치).
+
+**섀도 모드가 기본이다.** 보정기가 없으면 confidence는 '점수'일 뿐 확률이 아니므로 진입하지 않고 예측만 기록한다.
+모의투자에서 라벨 200건 이상이 쌓이고 `review`의 브라이어 점수가 기준선(항상 평균 비율로 예측)보다 나아진 뒤에
+사람이 `review --fit`으로 보정기를 만든다. `--demo` 결과에서 브라이어가 기준선보다 나쁜 것은 정상이다
+(점수기 가중치는 출발점일 뿐이고, 가상 데이터에는 우위가 없다).
+
+**LLM은 위험을 늘릴 수 없다.** `use_llm: true`여도 코드가 후보로 본 종목에만 호출하고, direction은 둘 다 long일 때만 long,
+setup_quality·confidence는 작은 값, flow_alert는 OR로 합친다. regime·risk_state·사이징·주문은 항상 코드가 정한다.
+인증은 `ant auth login` 또는 `.env`의 `ANTHROPIC_API_KEY`(코드·로그에 쓰지 말 것).
+
+**의도적 해석**
+- "confidence<0.60이면 상위 검토"는 **보유 중이거나 long 판단인 종목**에만 적용한다. 관망 종목의 낮은 확신은 정상이라 매 봉 검토를 올리면 경보가 무의미해진다. 해당 종목만 그날 신규 진입을 멈춘다.
+- freefall·서킷브레이커·사이드카는 시장 전체 신규 진입을 멈추고 `var/realtime/esc_*.jsonl`에 스냅샷과 판단을 남긴다. Opus 검토는 자동 호출하지 않는다(비용·통제). Claude Code 세션에서 이 파일을 읽어 사람이 판단한다.
+- 켈리는 '스톱까지 손실 = 1'로 본 위험 비율 f* = p − (1−p)/b 로 계산하고 ¼만 쓴다. b(payoff_ratio 1.5)는 추정치이므로 복기 체결 데이터로 갱신해야 한다.
+- 장중 외국인·기관 수급은 지연·추정치라 스냅샷에 넣지 않는다(`"flow":"est-n/a"`).
+
+**장중 계층 미검증·한계**
+- KIS WebSocket URL·TR 코드·**필드 위치**(`kis_ws.py` 상단 상수)는 공식 문서와 대조 전이다. 틀리면 파싱 실패로 메시지를 버린다(잘못된 숫자로 주문하지 않음).
+- 체결통보(H0STCNI0, 암호화) 미구독 → 매 봉 잔고 대조로 체결을 확인하고, 2분간 잔고에 안 잡히면 미체결로 보고 취소한다.
+- VI·서킷브레이커·사이드카·투자경고는 `Status` 이벤트로 받도록 되어 있으나, 이를 실시간으로 내보내는 KIS TR 연결은 아직 없다(현재는 리플레이·테스트로만 검증). 실제 운용 전 연결 필수.
+- 전일 종가는 현재가÷(1+등락률)로 근사한다 → 상·하한가 거리가 1틱 정도 틀릴 수 있다.
+- 종목당 구독 2건이므로 KIS 세션 구독 한도 안에서 종목 수를 정하라.
 
 ## 안전장치
 

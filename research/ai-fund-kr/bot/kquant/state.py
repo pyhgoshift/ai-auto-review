@@ -18,6 +18,7 @@ DEFAULT = {
     "open_orders": [],
     "jobs_done": {},        # date -> [job names]
     "blocklist": {},
+    "intraday": {},         # 장중(분봉) 계층 포지션: ticker -> {qty, entry, stop, t}. 일봉 엔진은 건드리지 않음
 }
 
 

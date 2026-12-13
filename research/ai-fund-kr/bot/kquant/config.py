@@ -51,6 +51,11 @@ def validate(cfg: dict) -> None:
         raise ConfigError("risk_per_trade_pct ≤ max_trade_risk_pct ≤ 1.0 이어야 합니다.")
     if cfg["mode"] not in ("paper", "kis_mock", "live"):
         raise ConfigError(f"알 수 없는 mode: {cfg['mode']}")
+    rt = cfg.get("realtime", {})
+    if rt and not rt.get("require_calibration", True) and cfg["mode"] != "paper":
+        raise ConfigError("realtime.require_calibration=false 는 paper 모드에서만 허용됩니다.")
+    if rt and not (0.5 < rt["enter_confidence"] < 1 and 0 < rt["kelly_mult"] <= 0.5):
+        raise ConfigError("realtime.enter_confidence(0.5~1)·kelly_mult(≤0.5) 범위를 확인하세요.")
     if cfg["mode"] == "live":
         assert_live_approved()
 
