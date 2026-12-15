@@ -9,7 +9,8 @@
 | OS | Windows 11, 64비트 (x64) |
 | CPU | Intel Core i7-13700 (13세대, 16코어 / 24스레드, 기본 2.10 GHz) |
 | RAM | 32 GB (사용 가능 31.7 GB, 4000 MT/s) |
-| GPU | NVIDIA GeForce RTX 4060, **VRAM 8 GB** (+ Intel UHD 770 내장) |
+| GPU | NVIDIA GeForce RTX 4060, **VRAM 8 GB** (7,956 MB) (+ Intel UHD 770 내장) |
+| NVIDIA 드라이버 | **596.71** (Windows 표기 32.0.15.9671, 2026-06-09, WHQL, WDDM 3.2) — 2026-12-15 DirectX 진단 도구로 확인 |
 | 저장소 | 466 GB 중 220 GB 사용 (약 246 GB 여유) |
 | 네트워크 | 완전 폐쇄망 — 파일은 USB 반입으로만 가능, 반입 절차가 까다로움 |
 
@@ -17,4 +18,4 @@
 - **VRAM 8 GB**: 9B급(약 5.7 GB)은 그래픽카드에 통째로 들어가 빠릅니다. 그보다 큰 모델은 일부를 RAM에 두는 방식(MoE 오프로드)이 필요합니다.
 - **RAM 32 GB**: 35B-A3B급 MoE(Qwen3.6-35B-A3B 22 GB, Strata Qwen4-35B-A3B Compact 15.3 GB + PLE 11.5 GB)는 실행할 수 있습니다. 다만 여유가 크지 않아 다른 큰 프로그램과 동시에 쓰면 느려질 수 있습니다. `setup-llm.ps1`은 RAM 31 GB 이상이면 35B 모델을 자동으로 받습니다(이 PC는 해당).
 - **디스크 여유 약 246 GB**: 모델 여러 개(수십 GB)를 함께 보관해도 충분합니다.
-- **드라이버 버전 미확인**: `nvidia-smi`의 Driver Version에 따라 llama.cpp CUDA 12.4 빌드(551 이상), Strata cuda12(575.51 이상)·cuda13(580 이상) 사용 가능 여부가 갈립니다. 확인되면 이 표에 추가하세요.
+- **드라이버 596.71**: llama.cpp CUDA 12.4 빌드(551 이상 필요), Strata cuda13 엔진(580 이상)·cuda12 엔진(575.51 이상) 모두 사용 가능합니다. **드라이버는 반입할 필요가 없습니다.** Strata는 cuda13 엔진을 우선 사용하고, cuda12는 예비로 둡니다.
