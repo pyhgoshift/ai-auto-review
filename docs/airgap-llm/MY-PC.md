@@ -33,6 +33,7 @@
 
 ## 목표 구성 (2026-12-15 결정)
 - **Strata 0.2.32 데스크톱 앱 하나**(엔진 + 채팅 창 + 내장 코드 에이전트) + **Qwen4-35B-A3B Compact v3** 모델 하나. 필요할 때 Claude Code를 Strata의 Anthropic 접속 창구(`http://127.0.0.1:8080`)에 연결.
-- Ollama, AnythingLLM, 기존 모델은 Strata가 안정적으로 돌아가는 것을 확인한 뒤 삭제(되돌릴 수 있게 마지막에).
+- **절충안 채택**: AnythingLLM은 문서 검색(RAG)용으로 유지하고 LLM만 Strata(Generic OpenAI, `http://127.0.0.1:8080/v1`)로 교체. Ollama는 임베딩용 `bge-m3` 하나만 유지.
+- 나머지 Ollama 모델·변수·예전 폴더는 Strata가 안정적으로 돌아가는 것을 확인한 뒤 `scripts/airgap/cleanup-old-llm.ps1`로 정리(로컬 AI 에이전트가 실행, 사람이 승인, 기본은 점검만).
 - 반입 묶음: `scripts/airgap/download-strata-bundle.ps1`(약 29.6 GB). 설치 절차: `docs/airgap-llm/strata-qwen4-setup.md`.
 - LM Studio는 도입하지 않음(엔진이 둘이 되고, Strata 팩을 못 쓰며, 폐쇄망에서 런타임 갱신이 어려움).

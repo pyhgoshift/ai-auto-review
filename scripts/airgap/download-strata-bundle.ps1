@@ -68,6 +68,7 @@ $items = @(
 
 # The setup guide (Korean) is copied into the bundle so it travels with the files.
 $guideUrl = 'https://raw.githubusercontent.com/pyhgoshift/ai-auto-review/claude/air-gapped-llm-deployment-sjrycv/docs/airgap-llm/strata-qwen4-setup.md'
+$cleanupUrl = 'https://raw.githubusercontent.com/pyhgoshift/ai-auto-review/claude/air-gapped-llm-deployment-sjrycv/scripts/airgap/cleanup-old-llm.ps1'
 
 function Test-Item($path, $it) {
     if (-not (Test-Path -LiteralPath $path)) { return 'MISSING' }
@@ -126,6 +127,9 @@ if (-not $VerifyOnly) {
     try {
         Invoke-WebRequest -UseBasicParsing -Uri $guideUrl -OutFile (Join-Path $Root 'README-strata-qwen4-setup.md')
     } catch { Write-Host "[warn] could not fetch the setup guide; copy it from the repo by hand" }
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri $cleanupUrl -OutFile (Join-Path $Root 'cleanup-old-llm.ps1')
+    } catch { Write-Host "[warn] could not fetch cleanup-old-llm.ps1; copy it from the repo by hand" }
     if ($PSCommandPath) { Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $Root 'download-strata-bundle.ps1') -Force }
 }
 
