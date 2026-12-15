@@ -128,6 +128,9 @@ if (-not $VerifyOnly) {
         Invoke-WebRequest -UseBasicParsing -Uri $guideUrl -OutFile (Join-Path $Root 'README-strata-qwen4-setup.md')
     } catch { Write-Host "[warn] could not fetch the setup guide; copy it from the repo by hand" }
     try {
+        Invoke-WebRequest -UseBasicParsing -Uri ($guideUrl -replace 'strata-qwen4-setup.md$', 'strata-checklist.md') -OutFile (Join-Path $Root 'CHECKLIST-strata.md')
+    } catch { Write-Host "[warn] could not fetch the checklist" }
+    try {
         Invoke-WebRequest -UseBasicParsing -Uri $cleanupUrl -OutFile (Join-Path $Root 'cleanup-old-llm.ps1')
     } catch { Write-Host "[warn] could not fetch cleanup-old-llm.ps1; copy it from the repo by hand" }
     if ($PSCommandPath) { Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $Root 'download-strata-bundle.ps1') -Force }
