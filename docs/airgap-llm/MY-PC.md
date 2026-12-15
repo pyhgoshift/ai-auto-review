@@ -14,6 +14,7 @@
 | 저장소 | 466 GB 중 220 GB 사용 (약 246 GB 여유) |
 | 네트워크 | 완전 폐쇄망 — 파일은 USB 반입으로만 가능, 반입 절차가 까다로움 |
 | 사용 중인 LLM 프로그램 | **AnythingLLM Desktop** (2026-12-15 사용자 확인). 이 저장소의 `setup-llm.ps1`·20단계 가이드대로는 설치하지 않음 |
+| AnythingLLM 설정 (2026-12-15 화면) | Provider **Ollama** (`http://127.0.0.1:11434`), 모델 **`gemma-4-26b-a4b:latest`** (Gemma 4 26B-A4B MoE, Q4 약 16 GB), context 32768, Keep Alive **No cache** |
 
 ## 이 사양에서 나오는 판단
 - **VRAM 8 GB**: 9B급(약 5.7 GB)은 그래픽카드에 통째로 들어가 빠릅니다. 그보다 큰 모델은 일부를 RAM에 두는 방식(MoE 오프로드)이 필요합니다.
