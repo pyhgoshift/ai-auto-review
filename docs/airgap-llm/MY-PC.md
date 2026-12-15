@@ -15,6 +15,7 @@
 | 네트워크 | 완전 폐쇄망 — 파일은 USB 반입으로만 가능, 반입 절차가 까다로움 |
 | 사용 중인 LLM 프로그램 | **AnythingLLM Desktop** (2026-12-15 사용자 확인). 이 저장소의 `setup-llm.ps1`·20단계 가이드대로는 설치하지 않음 |
 | AnythingLLM 설정 (2026-12-15 화면) | Provider **Ollama** (`http://127.0.0.1:11434`), 모델 **`gemma-4-26b-a4b:latest`** (Gemma 4 26B-A4B MoE, Q4 약 16 GB), context 32768, Keep Alive **No cache** |
+| 터미널 AI 도구 (2026-12-15 사용자 확인) | **Claude Code를 폐쇄망 PC에 설치해 Ollama의 Qwen 모델에 연결해 사용 중** — 매우 느림. Claude Code는 요청마다 2만 토큰 안팎의 지시문·도구 설명을 보내므로 context 8192로는 부족(잘림) |
 | Ollama에 설치된 모델 (2026-12-15 화면) | 대화용: `qwen3.5-9b` 6.6 GB, `qwen3.6-35b-a3b` 22 GB, `exaone-3.5-7.8b` 4.8 GB, `gemma-4-26b-a4b` 14 GB / 임베딩용: `bge-m3` 634 MB, `qwen3-embedding-0.6b` 639 MB (`ollama list`로 확인) |
 
 ## 이 사양에서 나오는 판단
