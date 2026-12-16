@@ -4,8 +4,11 @@
 
 ## A. 인터넷 PC (반입 준비) — 1회
 - [ ] USB를 **exFAT**로 포맷, 여유 공간 **32 GB 이상**
-- [ ] `download-strata-bundle.ps1` 받기 (GitHub raw 주소, 2장)
-- [ ] 실행: `powershell -ExecutionPolicy Bypass -File E:\download-strata-bundle.ps1 -Root E:\STRATA-BUNDLE`
+- [ ] 시작 메뉴 → **PowerShell** 열기 → 아래 2줄을 한 줄씩 붙여 넣고 Enter (USB가 E:일 때)
+```
+curl.exe -L -o E:\download-strata-bundle.ps1 https://raw.githubusercontent.com/pyhgoshift/ai-auto-review/claude/air-gapped-llm-deployment-sjrycv/scripts/airgap/download-strata-bundle.ps1
+powershell -ExecutionPolicy Bypass -File E:\download-strata-bundle.ps1 -Root E:\STRATA-BUNDLE
+```
 - [ ] 초록색 **`ALL REQUIRED FILES OK`** 확인 (끊기면 같은 명령 재실행)
 - [ ] 폴더 확인: `1-app` · `2-engine` · `3-model\qwen4-35b-a3b` · `4-extra` · `cleanup-old-llm.ps1` · 안내서
 
