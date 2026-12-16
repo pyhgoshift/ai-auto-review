@@ -74,7 +74,7 @@
    Get-ChildItem -Recurse E:\STRATA-BUNDLE | Unblock-File
    ```
 3. **모델 폴더 만들기**: 파일 탐색기에서 `문서` 폴더를 열고 `Strata` → `Models` 폴더를 차례로 만듭니다.
-   - 최종 경로: `C:\Users\<사용자이름>\Documents\Strata\Models`
+   - 최종 경로: `C:\Users\<사용자이름>\Documents\Strata\Models` (체크리스트 **B2** 명령이 폴더 생성·복사를 한 번에 하고 실제 경로를 화면에 보여 줍니다)
 4. **모델 복사**: `E:\STRATA-BUNDLE\3-model\` 안의 **`qwen4-35b-a3b` 폴더를 통째로** 3번의 `Models` 폴더 안에 복사합니다. 약 28 GB라서 10~20분 걸립니다.
    - 결과: `...\Documents\Strata\Models\qwen4-35b-a3b\Qwen4-35B-A3B-Compact.strata`
    - 결과: `...\Documents\Strata\Models\qwen4-35b-a3b\tokenizer\tokenizer.json`
