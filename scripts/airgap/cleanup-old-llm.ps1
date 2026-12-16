@@ -68,7 +68,7 @@ if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) {
     Log "[STOP] ollama command not found. Ollama must stay installed for bge-m3."
     $stop = $true
 } else {
-    $out = & ollama list 2>&1
+    $ErrorActionPreference = 'Continue'; $out = & ollama list 2>&1; $ErrorActionPreference = 'Stop'
     if ($LASTEXITCODE -ne 0) {
         Log "[STOP] 'ollama list' failed. Start Ollama (Start menu) and run this again."
         $stop = $true
@@ -124,7 +124,10 @@ if (-not $Apply) { Log "CHECK ONLY. Nothing was changed. To carry out this plan,
 # ---- APPLY ----
 $fail = 0
 foreach ($n in $planModels) {
+    # PS 5.1: with ErrorActionPreference=Stop, ollama's stderr lines become terminating errors; read them as text.
+    $ErrorActionPreference = 'Continue'
     & ollama rm $n 2>&1 | ForEach-Object { Log "       $_" }
+    $ErrorActionPreference = 'Stop'
     if ($LASTEXITCODE -eq 0) { Log "[done] removed model $n" } else { Log "[FAIL] could not remove model $n"; $fail++ }
 }
 foreach ($n in $planEnv) {
@@ -136,7 +139,9 @@ foreach ($f in $planFolders) {
     catch { Log "[FAIL] could not delete $f : $($_.Exception.Message)"; $fail++ }
 }
 Log "--- After ---"
+$ErrorActionPreference = 'Continue'
 & ollama list 2>&1 | ForEach-Object { Log "       $_" }
+$ErrorActionPreference = 'Stop'
 Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Used -gt 0 } | ForEach-Object {
     Log ("       drive {0}: free {1:N1} GB" -f $_.Name, ($_.Free / 1e9))
 }
