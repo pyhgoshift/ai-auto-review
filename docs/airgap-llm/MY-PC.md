@@ -46,3 +46,6 @@
 - 첫 채팅 실측: Compact, 컨텍스트 64K, 사진 인식 끔 → **33.8 tok/s**, 프롬프트 처리 1396 tok/s, 186토큰 답 13.5 s(생각 1 s). 이전 Ollama qwen3.5-9b(31 tok/s)보다 빠르면서 35B급 품질.
 - 관찰: 답에 한자/일본어(事実)가 섞이는 경우가 가끔 있음.
 - **접속 주소**: Strata 데스크톱 앱의 외부용 API는 **`http://127.0.0.1:47831/v1`**(앱 고정 포트, 화면의 "API 서비스"에 표시). 8080은 앱이 쓰지 않음(엔진 내부 포트는 18500번대 자동).
+- AnythingLLM(Generic OpenAI → Strata 47831) + bge-m3 문서 검색 동작 확인(2026-12-16). 인원 질문에 주간보고서와 투입인력대장을 대조해 불일치까지 지적, 단 **생각 1분 23초**.
+  원인: AnythingLLM Generic OpenAI는 `reasoning_effort`를 보내지 않고, Strata(Qwen4)는 값이 없으면 `high`로 생각함(serve/qwen4_dialect.py). 앱 쪽에 API 기본값 설정 없음.
+  선택지: (1) 그대로 사용(분석 품질 우선) (2) 빠른 질문은 Strata 채팅에서 생각 수준 낮춤 (3) 다음 반입 때 `reasoning_effort`를 넣어 주는 작은 로컬 중계 스크립트 추가.
