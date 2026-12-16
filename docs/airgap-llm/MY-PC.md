@@ -32,8 +32,8 @@
 | 2026-12-15 | `qwen3.5-9b` | `ollama ps` (위 측정 직후) | – | – | 메모리 6.7 GB, **CPU 16% / GPU 84%**, context 16384, 유지 약 30분. 그래픽카드에 다 들어가지 못함 → context 8192·KV q8_0로 100% GPU 목표 |
 
 ## 목표 구성 (2026-12-15 결정)
-- **Strata 0.2.32 데스크톱 앱 하나**(엔진 + 채팅 창 + 내장 코드 에이전트) + **Qwen4-35B-A3B Compact v3** 모델 하나. 필요할 때 Claude Code를 Strata의 Anthropic 접속 창구(`http://127.0.0.1:8080`)에 연결.
-- **절충안 채택**: AnythingLLM은 문서 검색(RAG)용으로 유지하고 LLM만 Strata(Generic OpenAI, `http://127.0.0.1:8080/v1`)로 교체. Ollama는 임베딩용 `bge-m3` 하나만 유지.
+- **Strata 0.2.32 데스크톱 앱 하나**(엔진 + 채팅 창 + 내장 코드 에이전트) + **Qwen4-35B-A3B Compact v3** 모델 하나. 필요할 때 Claude Code를 Strata의 Anthropic 접속 창구(`http://127.0.0.1:47831`)에 연결.
+- **절충안 채택**: AnythingLLM은 문서 검색(RAG)용으로 유지하고 LLM만 Strata(Generic OpenAI, `http://127.0.0.1:47831/v1`)로 교체. Ollama는 임베딩용 `bge-m3` 하나만 유지.
 - 나머지 Ollama 모델·변수·예전 폴더는 Strata가 안정적으로 돌아가는 것을 확인한 뒤 `scripts/airgap/cleanup-old-llm.ps1`로 정리(로컬 AI 에이전트가 실행, 사람이 승인, 기본은 점검만).
 - 반입 묶음: `scripts/airgap/download-strata-bundle.ps1`(약 29.6 GB). 설치 절차: `docs/airgap-llm/strata-qwen4-setup.md`.
 - LM Studio는 도입하지 않음(엔진이 둘이 되고, Strata 팩을 못 쓰며, 폐쇄망에서 런타임 갱신이 어려움).
@@ -45,3 +45,4 @@
 - **주의**: Qwen4-35B-A3B는 기본 엔진 외에 전용 엔진 `strata-q4-lite`가 따로 필요(첫 반입에서 빠져 2차 반입). 설치는 `5-q4-lite\install-q4-lite-engine.bat`.
 - 첫 채팅 실측: Compact, 컨텍스트 64K, 사진 인식 끔 → **33.8 tok/s**, 프롬프트 처리 1396 tok/s, 186토큰 답 13.5 s(생각 1 s). 이전 Ollama qwen3.5-9b(31 tok/s)보다 빠르면서 35B급 품질.
 - 관찰: 답에 한자/일본어(事実)가 섞이는 경우가 가끔 있음.
+- **접속 주소**: Strata 데스크톱 앱의 외부용 API는 **`http://127.0.0.1:47831/v1`**(앱 고정 포트, 화면의 "API 서비스"에 표시). 8080은 앱이 쓰지 않음(엔진 내부 포트는 18500번대 자동).

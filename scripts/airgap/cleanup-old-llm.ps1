@@ -11,7 +11,7 @@
 param(
     [switch]$Apply,
     [string[]]$OldFolders = @('E:\LLM', 'C:\LLM', 'F:\LLM', 'F:\0-AI\0-LLM'),
-    [string]$StrataUrl = 'http://127.0.0.1:8080/v1/models',
+    [string]$StrataUrl = 'http://127.0.0.1:47831/v1/models',
     [switch]$SkipStrataCheck,
     [switch]$Force
 )

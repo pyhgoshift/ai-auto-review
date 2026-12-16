@@ -93,7 +93,7 @@ if ($part) { $dst = $part.DirectoryName; Remove-Item "$dst\*.part" -Force; roboc
 
 - [ ] **C1. 모델 id 확인** — 붙여 넣기 → 나온 글자를 **메모**:
 ```
-(Invoke-RestMethod http://127.0.0.1:8080/v1/models).data.id
+(Invoke-RestMethod http://127.0.0.1:47831/v1/models).data.id
 ```
   모델 id: ________________________________  (오류가 나면 Strata 설정 화면의 서버 주소를 사진으로 전송)
 - [ ] **C2. Ollama 다시 켜기**(문서 검색용 bge-m3): 시작 메뉴 → **Ollama** 실행 (작업 표시줄에 아이콘 생김).
@@ -101,7 +101,7 @@ if ($part) { $dst = $part.DirectoryName; Remove-Item "$dst\*.part" -Force; roboc
 
 | 칸 | 입력값 |
 |---|---|
-| Base URL | `http://127.0.0.1:8080/v1` |
+| Base URL | `http://127.0.0.1:47831/v1` |
 | API Key | `local` |
 | Chat Model Name | C1에서 메모한 모델 id |
 | Token context window | `65536` |
@@ -112,10 +112,10 @@ if ($part) { $dst = $part.DirectoryName; Remove-Item "$dst\*.part" -Force; roboc
 - [ ] **C6. 문서 질문 시험**: 문서가 들어 있는 워크스페이스에서 그 문서 내용을 질문 → 답 아래 **인용(Citations)** 이 보이면 성공.
 - [ ] **C7. (선택) Claude Code 실행 파일 자동 생성** — 붙여 넣기 → 바탕화면에 `claude-strata.bat` 생김 → 더블클릭으로 실행:
 ```
-$id = @((Invoke-RestMethod http://127.0.0.1:8080/v1/models).data)[0].id
+$id = @((Invoke-RestMethod http://127.0.0.1:47831/v1/models).data)[0].id
 $bat = @"
 @echo off
-set ANTHROPIC_BASE_URL=http://127.0.0.1:8080
+set ANTHROPIC_BASE_URL=http://127.0.0.1:47831
 set ANTHROPIC_AUTH_TOKEN=local
 set ANTHROPIC_MODEL=$id
 set ANTHROPIC_SMALL_FAST_MODEL=$id

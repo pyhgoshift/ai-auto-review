@@ -99,13 +99,13 @@
 
 ## 4. (선택) Claude Code를 Strata에 연결
 
-1. Strata에서 모델을 Load한 상태로 브라우저 주소창에 `http://127.0.0.1:8080/v1/models`를 입력합니다.
+1. Strata에서 모델을 Load한 상태로 브라우저 주소창에 `http://127.0.0.1:47831/v1/models`를 입력합니다.
    - 나오는 `"id"` 값이 모델 이름입니다. 화면이 안 뜨면 앱 설정에서 서버 주소(포트)를 확인하세요.
 2. 바탕화면에 `claude-strata.bat` 파일을 만들고 아래 내용을 넣습니다. `<모델이름>`은 1번의 id로 바꿉니다.
    손으로 만들 필요 없이, 체크리스트 **C7**의 PowerShell 명령을 붙여 넣으면 모델 id까지 채워진 파일이 자동으로 생깁니다.
    ```bat
    @echo off
-   set ANTHROPIC_BASE_URL=http://127.0.0.1:8080
+   set ANTHROPIC_BASE_URL=http://127.0.0.1:47831
    set ANTHROPIC_AUTH_TOKEN=local
    set ANTHROPIC_MODEL=<모델이름>
    set ANTHROPIC_SMALL_FAST_MODEL=<모델이름>
@@ -134,7 +134,7 @@ Strata 앱에서 모델을 Load한 상태여야 합니다. **Strata 앱을 닫�
 
    | 칸 | 값 |
    |---|---|
-   | Base URL | `http://127.0.0.1:8080/v1` |
+   | Base URL | `http://127.0.0.1:47831/v1` |
    | API Key | `local` (아무 글자나) |
    | Chat Model Name | 4장 1번에서 확인한 모델 id |
    | Token context window | `65536` |
