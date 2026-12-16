@@ -22,7 +22,7 @@ powershell -ExecutionPolicy Bypass -File F:\download-strata-bundle.ps1 -Root F:\
 - [ ] **A4-1. 보험 파일 1개 추가 (브라우저)**: 아래 주소를 브라우저에 붙여 넣으면 `MicrosoftEdgeWebView2RuntimeInstallerX64.exe`(약 180 MB)가 받아집니다 → `F:\STRATA-BUNDLE\4-extra` 폴더로 옮기기. (Strata 화면 표시에 필요한 MS 부품. 보통 Windows 11에 이미 있지만 없으면 폐쇄망에서 구할 방법이 없음)
   `https://go.microsoft.com/fwlink/?linkid=2124701`
 - [ ] **A4-2.** `F:\STRATA-BUNDLE\4-extra` 안에 `vc_redist.x64.exe` 와 위 WebView2 파일 **두 개가 있는지** 확인. `vc_redist.x64.exe`가 없으면 `https://aka.ms/vs/17/release/vc_redist.x64.exe` 를 브라우저로 받아 같은 폴더에 넣기.
-- [ ] **A5.** `F:\STRATA-BUNDLE` 안에 `1-app`, `2-engine`, `3-model`, `4-extra`, `cleanup-old-llm.ps1`, `download-strata-bundle.ps1`, `README-strata-qwen4-setup.md`, `CHECKLIST-strata.md` 가 있으면 USB를 뽑아 반입.
+- [ ] **A5.** `F:\STRATA-BUNDLE` 안에 `1-app`, `2-engine`, `3-model`, `4-extra`, `5-q4-lite`, `cleanup-old-llm.ps1`, `download-strata-bundle.ps1`, `README-strata-qwen4-setup.md`, `CHECKLIST-strata.md` 가 있으면 USB를 뽑아 반입.
 
 ---
 
@@ -71,6 +71,10 @@ Get-Process ollama* -ErrorAction SilentlyContinue | Stop-Process -Force
   → **`Choose a downloaded file…`**(영문 그대로 표시됨) 또는 **`I already have the file…`** 버튼 → `F:\STRATA-BUNDLE\2-engine\strata-engine-0.1.81-windows-x86_64-cuda-cuda13.tar.gz` 선택 → "엔진이 준비되었습니다." 확인.
   - **"엔진 없이 계속"은 누르지 않습니다.**
   - 이 오프라인 설치는 Strata가 원래 지원하는 방식입니다(파일 안의 서명으로 검사하므로 인터넷이 필요 없음).
+- [ ] **B5-1. Qwen4 전용 엔진 설치 (필수, 2026-12-16 추가)**: Strata 0.2.32에서 Qwen4-35B-A3B는 기본 엔진 외에 **전용 엔진(strata-q4-lite)**이 따로 필요합니다. 첫 화면 카드는 기본 엔진만 설치하므로, 이것을 빼먹으면 B6에서 `The engine for Qwen Qwen4-35B-A3B could not be installed … could not connect to github.com` 오류가 납니다.
+  → Strata 창을 닫고 `F:\STRATA-BUNDLE\5-q4-lite\install-q4-lite-engine.bat` **더블클릭** → `[OK] Qwen4-35B-A3B engine installed.` 확인 → 아무 키나 눌러 창 닫기 → Strata 다시 실행.
+  - 파란 "Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행**.
+  - `[FAIL]` 이면 그 창을 사진으로 전송. (CUDA 13 패키지가 실패하면 CUDA 12 예비 패키지를 자동으로 시도합니다.)
 - [ ] **B6. 모델 등록**: **모델** 화면 → **Qwen4-35B-A3B** → **Compact** → 설치/준비 버튼. **모델 폴더는 바꾸지 않습니다(기본값 그대로).**
   - 정상: 파일이 이미 있다고 인식 → 파일 검사·변환(수 분~20분). 변환에 필요한 Python 부품은 앱에 들어 있어 인터넷이 필요 없습니다.
   - **다운로드 진행률이 올라가거나 네트워크 오류가 나면** 즉시 취소 → 붙여 넣기(Strata가 원하는 폴더를 찾아 파일을 그리로 옮김) → B6 다시:

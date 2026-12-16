@@ -34,6 +34,13 @@ $items = @(
     @{ Dir = '2-engine\backup-cuda12'; Name = 'strata-engine-0.1.81-windows-x86_64-cuda-cuda12.tar.gz'; Backup = $true;
        Url = "$GH/strata-engine-0.1.81-windows-x86_64-cuda-cuda12.tar.gz"; Size = 785444026;
        Sha = '21366b0043e3c5db3b2be4bd092bce36ed29319fbeb13a338629ce84b7d63bc3' },
+    # Qwen4-35B-A3B runs on its own engine component (strata-q4-lite), installed by 5-q4-lite\install-q4-lite-engine.bat.
+    @{ Dir = '5-q4-lite'; Name = 'strata-q4-lite-0.1.81-windows-x86_64-cuda-cuda13.tar.gz';
+       Url = "$GH/strata-q4-lite-0.1.81-windows-x86_64-cuda-cuda13.tar.gz"; Size = 532192509;
+       Sha = 'd2735355a69d77e145a6a6109ccf5323097e9350bc5b2a1cfee4fe9ca4056e0b' },
+    @{ Dir = '5-q4-lite\backup-cuda12'; Name = 'strata-q4-lite-0.1.81-windows-x86_64-cuda-cuda12.tar.gz'; Backup = $true;
+       Url = "$GH/strata-q4-lite-0.1.81-windows-x86_64-cuda-cuda12.tar.gz"; Size = 794059901;
+       Sha = '2ee7a348d06d1cbd322b5cc9a5eb80dedfd295f35e7169c64ffd55394db75134' },
     @{ Dir = $MD; Name = 'Qwen4-35B-A3B-Compact.strata';
        Url = "$HF/Qwen4-35B-A3B-Compact-v3.strata"; Size = 15262613504;
        Sha = '8719b8a8062958b26345759020c6f72317ef1a1acd83df2387ca032cf226cbf7' },
@@ -136,6 +143,10 @@ if (-not $VerifyOnly) {
     try {
         Invoke-WebRequest -UseBasicParsing -Uri $cleanupUrl -OutFile (Join-Path $Root 'cleanup-old-llm.ps1')
     } catch { Write-Host "[warn] could not fetch cleanup-old-llm.ps1; copy it from the repo by hand" }
+    try {
+        New-Item -ItemType Directory -Force -Path (Join-Path $Root '5-q4-lite') | Out-Null
+        Invoke-WebRequest -UseBasicParsing -Uri ($cleanupUrl -replace 'cleanup-old-llm.ps1$', 'install-q4-lite-engine.bat') -OutFile (Join-Path $Root '5-q4-lite\install-q4-lite-engine.bat')
+    } catch { Write-Host "[warn] could not fetch install-q4-lite-engine.bat; copy it from the repo by hand" }
     if ($PSCommandPath) { Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $Root 'download-strata-bundle.ps1') -Force }
 }
 
