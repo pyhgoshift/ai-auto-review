@@ -37,3 +37,11 @@
 - 나머지 Ollama 모델·변수·예전 폴더는 Strata가 안정적으로 돌아가는 것을 확인한 뒤 `scripts/airgap/cleanup-old-llm.ps1`로 정리(로컬 AI 에이전트가 실행, 사람이 승인, 기본은 점검만).
 - 반입 묶음: `scripts/airgap/download-strata-bundle.ps1`(약 29.6 GB). 설치 절차: `docs/airgap-llm/strata-qwen4-setup.md`.
 - LM Studio는 도입하지 않음(엔진이 둘이 되고, Strata 팩을 못 쓰며, 폐쇄망에서 런타임 갱신이 어려움).
+
+## Strata 설치 결과 (2026-12-16)
+- 폐쇄망 USB 드라이브 문자는 **D:** (인터넷 PC에서는 F:). PowerShell은 **(x86) 아닌** "Windows PowerShell"을 써야 `nvidia-smi`가 보임.
+- 사전 점검: WebView2 158.0, VC++ v14.44, CUDA 13.2(드라이버 596.71), C: 여유 133 GB, 문서 폴더 `C:\Users\user\Documents`(OneDrive 아님), 스크립트 실행 가능.
+- 설치 위치: 모델 `Documents\Strata\Models\qwen4-35b-a3b`, 앱 `%LOCALAPPDATA%\Programs\Strata`, 엔진 `%LOCALAPPDATA%\Strata`.
+- **주의**: Qwen4-35B-A3B는 기본 엔진 외에 전용 엔진 `strata-q4-lite`가 따로 필요(첫 반입에서 빠져 2차 반입). 설치는 `5-q4-lite\install-q4-lite-engine.bat`.
+- 첫 채팅 실측: Compact, 컨텍스트 64K, 사진 인식 끔 → **33.8 tok/s**, 프롬프트 처리 1396 tok/s, 186토큰 답 13.5 s(생각 1 s). 이전 Ollama qwen3.5-9b(31 tok/s)보다 빠르면서 35B급 품질.
+- 관찰: 답에 한자/일본어(事実)가 섞이는 경우가 가끔 있음.
