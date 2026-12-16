@@ -49,3 +49,5 @@
 - AnythingLLM(Generic OpenAI → Strata 47831) + bge-m3 문서 검색 동작 확인(2026-12-16). 인원 질문에 주간보고서와 투입인력대장을 대조해 불일치까지 지적, 단 **생각 1분 23초**.
   원인: AnythingLLM Generic OpenAI는 `reasoning_effort`를 보내지 않고, Strata(Qwen4)는 값이 없으면 `high`로 생각함(serve/qwen4_dialect.py). 앱 쪽에 API 기본값 설정 없음.
   선택지: (1) 그대로 사용(분석 품질 우선) (2) 빠른 질문은 Strata 채팅에서 생각 수준 낮춤 (3) 다음 반입 때 `reasoning_effort`를 넣어 주는 작은 로컬 중계 스크립트 추가.
+- Claude Code v2.1.145 → Strata 연결 확인(2026-12-16): 바탕화면 `claude-strata.bat`(ANTHROPIC_BASE_URL=http://127.0.0.1:47831), 화면 모델 `qwen4-35b-a3b-compact`, 첫 질문 25초.
+- 매일 켜는 순서: Strata 실행 → 모델 화면에서 Qwen4-35B-A3B **불러오기** → Ollama → AnythingLLM / claude-strata.bat.
