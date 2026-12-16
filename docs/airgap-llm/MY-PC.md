@@ -51,3 +51,5 @@
   선택지: (1) 그대로 사용(분석 품질 우선) (2) 빠른 질문은 Strata 채팅에서 생각 수준 낮춤 (3) 다음 반입 때 `reasoning_effort`를 넣어 주는 작은 로컬 중계 스크립트 추가.
 - Claude Code v2.1.145 → Strata 연결 확인(2026-12-16): 바탕화면 `claude-strata.bat`(ANTHROPIC_BASE_URL=http://127.0.0.1:47831), 화면 모델 `qwen4-35b-a3b-compact`, 첫 질문 25초.
 - 매일 켜는 순서: Strata 실행 → 모델 화면에서 Qwen4-35B-A3B **불러오기** → Ollama → AnythingLLM / claude-strata.bat.
+- **정리 완료(2026-12-16)**: Ollama 모델 5개 삭제(qwen3.5-9b, qwen3.6-35b-a3b, exaone-3.5-7.8b, qwen3-embedding-0.6b, gemma-4-26b-a4b) → `ollama list` = **bge-m3만**. 비상용 Ollama 대화 모델 없음 → 복구는 USB `STRATA-BUNDLE`로 Strata 재설치.
+  위의 "Ollama 설치 모델" 목록과 qwen3.5-9b 측정치는 이제 과거 기록.
