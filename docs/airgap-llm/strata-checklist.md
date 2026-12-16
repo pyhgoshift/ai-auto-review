@@ -19,36 +19,69 @@ curl.exe -L -o E:\download-strata-bundle.ps1 https://raw.githubusercontent.com/p
 powershell -ExecutionPolicy Bypass -File E:\download-strata-bundle.ps1 -Root E:\STRATA-BUNDLE
 ```
 - [ ] **A4.** 마지막에 초록색 **`ALL REQUIRED FILES OK`** 확인. 끊기거나 빨간 글씨면 **A3만 다시** 실행(이어 받기).
+- [ ] **A4-1. 보험 파일 1개 추가 (브라우저)**: 아래 주소를 브라우저에 붙여 넣으면 `MicrosoftEdgeWebView2RuntimeInstallerX64.exe`(약 180 MB)가 받아집니다 → `E:\STRATA-BUNDLE\4-extra` 폴더로 옮기기. (Strata 화면 표시에 필요한 MS 부품. 보통 Windows 11에 이미 있지만 없으면 폐쇄망에서 구할 방법이 없음)
+  `https://go.microsoft.com/fwlink/?linkid=2124701`
+- [ ] **A4-2.** `E:\STRATA-BUNDLE\4-extra` 안에 `vc_redist.x64.exe` 와 위 WebView2 파일 **두 개가 있는지** 확인. `vc_redist.x64.exe`가 없으면 `https://aka.ms/vs/17/release/vc_redist.x64.exe` 를 브라우저로 받아 같은 폴더에 넣기.
 - [ ] **A5.** `E:\STRATA-BUNDLE` 안에 `1-app`, `2-engine`, `3-model`, `4-extra`, `cleanup-old-llm.ps1`, `download-strata-bundle.ps1`, `README-strata-qwen4-setup.md`, `CHECKLIST-strata.md` 가 있으면 USB를 뽑아 반입.
 
 ---
 
 ## B. 폐쇄망 PC — Strata 설치 (기존 Ollama·AnythingLLM은 아직 그대로)
 
+- [ ] **B0. 사전 점검 (인터넷 없이 막힐 곳 미리 확인)** — 붙여 넣기 → `[주의]` 줄이 있으면 그 줄의 안내대로 먼저 조치(모르겠으면 사진 전송):
+```
+$wv = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}','HKCU:\SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue | Select-Object -First 1).pv
+if ($wv) { "[OK]   WebView2 $wv (Strata 화면 표시용)" } else { "[주의] WebView2 없음 -> E:\STRATA-BUNDLE\4-extra\MicrosoftEdgeWebView2RuntimeInstallerX64.exe 먼저 설치" }
+$vc = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64' -ErrorAction SilentlyContinue).Version
+if ($vc) { "[OK]   VC++ 런타임 $vc" } else { "[주의] VC++ 런타임 없음 -> E:\STRATA-BUNDLE\4-extra\vc_redist.x64.exe 설치" }
+$smi = & nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader 2>$null
+if ($smi) { "[OK]   GPU $smi" } else { "[주의] nvidia-smi 실행 안 됨 -> 사진 전송" }
+$port = Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($port) { "[주의] 8080 포트를 " + (Get-Process -Id $port.OwningProcess).ProcessName + " 가 사용 중 -> 사진 전송" } else { "[OK]   8080 포트 비어 있음" }
+$docs = [Environment]::GetFolderPath('MyDocuments')
+if ($docs -match 'OneDrive' -or $docs.StartsWith('\\')) { "[주의] 문서 폴더가 $docs (OneDrive/네트워크) -> 사진 전송" } else { "[OK]   문서 폴더 $docs" }
+$free = [math]::Round((Get-PSDrive C).Free / 1GB)
+if ($free -ge 70) { "[OK]   C: 여유 $free GB" } else { "[주의] C: 여유 $free GB (70 GB 이상 필요) -> 공간 확보" }
+$gp = Get-ExecutionPolicy -List | Where-Object { $_.Scope -in 'MachinePolicy','UserPolicy' -and $_.ExecutionPolicy -in 'AllSigned','Restricted' }
+if ($gp) { "[주의] 회사 정책이 스크립트 실행을 막음 -> B1은 '대체 명령' 사용" } else { "[OK]   스크립트 실행 가능" }
+```
 - [ ] **B1. 반입 파일 검사** — 붙여 넣기 → 초록색 `ALL REQUIRED FILES OK` 확인:
 ```
 powershell -ExecutionPolicy Bypass -File E:\STRATA-BUNDLE\download-strata-bundle.ps1 -Root E:\STRATA-BUNDLE -VerifyOnly
 ```
-- [ ] **B2. 차단 표시 해제 + 모델 복사** — 붙여 넣기 (10~20분, 마지막 줄에 모델 폴더 경로가 나옴 → **메모**):
+  B0에서 "스크립트 실행을 막음"이 나왔거나 위 명령이 보안 오류로 안 되면 **대체 명령**(스크립트 없이 같은 검사, 모든 줄이 `OK`면 통과):
+```
+Get-Content E:\STRATA-BUNDLE\SHA256SUMS.txt | ForEach-Object { $h, $f = $_ -split '  ', 2; $path = Join-Path E:\STRATA-BUNDLE $f; $ok = (Test-Path -LiteralPath $path) -and ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower() -eq $h); "{0}  {1}" -f $(if ($ok) { 'OK  ' } else { 'FAIL' }), $f }
+```
+- [ ] **B2. 차단 표시 해제 + 모델 복사** — 붙여 넣기 (10~20분):
 ```
 Get-ChildItem -Recurse E:\STRATA-BUNDLE | Unblock-File
 $models = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Strata\Models'
 robocopy E:\STRATA-BUNDLE\3-model\qwen4-35b-a3b "$models\qwen4-35b-a3b" /E /NJH /NP
 Write-Host "모델 폴더: $models"
 ```
-  모델 폴더 메모: ________________________________
+  이 폴더(`문서\Strata\Models`)는 **Strata가 처음 켜질 때 기본으로 쓰는 모델 폴더와 같은 곳**입니다(Strata 코드로 확인). 그래서 앱에서 폴더를 따로 고를 필요가 없습니다.
 - [ ] **B3. 기존 프로그램 끄기**: AnythingLLM 창 닫기, Claude Code 창 닫기, 그리고 붙여 넣기:
 ```
 Get-Process ollama* -ErrorAction SilentlyContinue | Stop-Process -Force
 ```
-- [ ] **B4. Strata 설치**: `E:\STRATA-BUNDLE\1-app\Strata-0.2.32-windows-x64-setup.exe` 더블클릭 → "Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행** → 끝까지 진행(관리자 권한 불필요).
-- [ ] **B5. 엔진 설치**: Strata 첫 화면에서 **Download는 누르지 않음** → **I already have the file** → `E:\STRATA-BUNDLE\2-engine\strata-engine-0.1.81-windows-x86_64-cuda-cuda13.tar.gz` 선택.
-- [ ] **B6. 모델 등록**: **Models** 화면 → **Qwen4-35B-A3B** → **Compact** → 저장 폴더(storage folder)를 **B2에서 메모한 폴더**로 지정 → 설치 버튼.
-  - 정상: "already downloaded" → 파일 검사·변환(수 분~20분).
-  - **다운로드 진행률이 올라가면 즉시 취소** → 화면에 보이는 폴더 경로를 사진으로 보내 주세요.
-- [ ] **B7. 실행 설정** (메뉴 이름은 조금 다를 수 있음): Context **64K**(65536) · MTP **On** · Pictures(그림) **Off** · Concurrent requests(동시 요청) **1** → **Load**.
+- [ ] **B4. Strata 설치**: `E:\STRATA-BUNDLE\1-app\Strata-0.2.32-windows-x64-setup.exe` 더블클릭 → "Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행** → 끝까지 진행(관리자 권한 불필요). 처음 언어 선택이 나오면 **한국어**.
+  - 백신이 파일을 막으면 그 화면을 사진으로 전송(보안 담당자 예외 등록이 필요할 수 있음).
+- [ ] **B5. 엔진 설치**: 인터넷이 없어서 첫 화면에 "다운로드 목록을 읽지 못해…"라는 문구와 **다시 시도** 버튼이 보이는 것이 정상입니다.
+  → **`Choose a downloaded file…`**(영문 그대로 표시됨) 또는 **`I already have the file…`** 버튼 → `E:\STRATA-BUNDLE\2-engine\strata-engine-0.1.81-windows-x86_64-cuda-cuda13.tar.gz` 선택 → "엔진이 준비되었습니다." 확인.
+  - **"엔진 없이 계속"은 누르지 않습니다.**
+  - 이 오프라인 설치는 Strata가 원래 지원하는 방식입니다(파일 안의 서명으로 검사하므로 인터넷이 필요 없음).
+- [ ] **B6. 모델 등록**: **모델** 화면 → **Qwen4-35B-A3B** → **Compact** → 설치/준비 버튼. **모델 폴더는 바꾸지 않습니다(기본값 그대로).**
+  - 정상: 파일이 이미 있다고 인식 → 파일 검사·변환(수 분~20분). 변환에 필요한 Python 부품은 앱에 들어 있어 인터넷이 필요 없습니다.
+  - **다운로드 진행률이 올라가거나 네트워크 오류가 나면** 즉시 취소 → 붙여 넣기(Strata가 원하는 폴더를 찾아 파일을 그리로 옮김) → B6 다시:
+```
+$models = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Strata\Models'
+$part = Get-ChildItem $env:USERPROFILE, $env:LOCALAPPDATA -Recurse -Filter 'Qwen4-35B-A3B-*.part' -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($part) { $dst = $part.DirectoryName; Remove-Item "$dst\*.part" -Force; robocopy "$models\qwen4-35b-a3b" $dst /E /MOVE /NJH /NP; "옮긴 곳: $dst" } else { "찾지 못함 -> 앱 화면과 이 결과를 사진으로 전송" }
+```
+- [ ] **B7. 실행 설정** → **불러오기(Load)**: 컨텍스트 **64K**(65536) · 초안 레이어(MTP) **켜기/자동** · 사진 인식 **끄기** · 동시 요청 수 **1**.
 - [ ] **B8. 시험**: 채팅에 `회의록 작성 요령을 5줄로 알려줘` 를 **두 번** 입력. 두 번째 답의 속도·품질 화면을 사진으로 전송.
-- [ ] **B9. 에이전트 안전 모드**: 채팅 위 **Mode = Manual** 확인 (Bypass 절대 사용 안 함).
+- [ ] **B9. 에이전트 안전 모드**: 채팅 위 **모드 = 수동(Manual)** 확인 ("권한 확인 건너뛰기(Bypass)"는 절대 사용 안 함).
 
 ---
 
@@ -109,6 +142,7 @@ New-Item -ItemType Directory -Force C:\Strata-tools | Out-Null
 Copy-Item E:\STRATA-BUNDLE\cleanup-old-llm.ps1 C:\Strata-tools\ -Force
 Unblock-File C:\Strata-tools\cleanup-old-llm.ps1
 ```
+  - B0에서 "회사 정책이 스크립트 실행을 막음"이 나왔다면 D4~D6의 스크립트도 막힙니다. 그때는 D를 시작하기 전에 사진을 보내 주세요(스크립트 없이 하는 정리 명령을 따로 드립니다).
 - [ ] **D4.** Strata에서 **새 채팅**(Mode = Manual) → 아래 지시문을 **그대로** 붙여 넣기:
 ```
 C:\Strata-tools\cleanup-old-llm.ps1 파일을 먼저 읽고, 무엇을 지우고 무엇을 남기는지 한국어 표로 요약해.
@@ -141,6 +175,7 @@ ollama list
 ## 문제 생기면
 | 증상 | 할 일 |
 |---|---|
+| Strata 창이 안 뜨거나 하얗게 나옴 | `4-extra\MicrosoftEdgeWebView2RuntimeInstallerX64.exe` 설치 → Strata 다시 실행 |
 | B5·B7에서 엔진·실행 오류 | `E:\STRATA-BUNDLE\4-extra\vc_redist.x64.exe` 설치 → Strata 재시작. 그래도 안 되면 B5를 `2-engine\backup-cuda12\...cuda12.tar.gz` 로 다시 |
 | 매우 느림 / "drive" 표시 | 다른 프로그램 종료 → B7의 Context를 **32K**로 → 다시 Load |
 | B6에서 다운로드 시작 | 즉시 취소 → 화면 사진 전송 |

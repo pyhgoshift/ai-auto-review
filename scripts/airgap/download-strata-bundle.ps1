@@ -63,7 +63,10 @@ $items = @(
        Sha = 'fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc' },
     # Microsoft Visual C++ runtime: insurance only (not pinned, Microsoft updates it in place).
     @{ Dir = '4-extra'; Name = 'vc_redist.x64.exe'; Optional = $true;
-       Url = 'https://aka.ms/vs/17/release/vc_redist.x64.exe'; Size = 0; Sha = '' }
+       Url = 'https://aka.ms/vs/17/release/vc_redist.x64.exe'; Size = 0; Sha = ''},
+    # Microsoft Edge WebView2 runtime (the Strata window needs it; Windows 11 normally has it). Insurance only, not pinned.
+    @{ Dir = '4-extra'; Name = 'MicrosoftEdgeWebView2RuntimeInstallerX64.exe'; Optional = $true;
+       Url = 'https://go.microsoft.com/fwlink/?linkid=2124701'; Size = 0; Sha = '' }
 )
 
 # The setup guide (Korean) is copied into the bundle so it travels with the files.
