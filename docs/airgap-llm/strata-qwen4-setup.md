@@ -3,6 +3,7 @@
 > 대상: HP Elite Tower 800 G9 · i7-13700 · RAM 32 GB · RTX 4060 8 GB · 드라이버 596.71 (`MY-PC.md`)
 > 기준: Strata **0.2.32** (2026-12-15 배포), 엔진 0.1.81, Qwen4-35B-A3B **Compact v3**
 > 모든 파일 크기·SHA-256은 2026-12-15에 GitHub 릴리스와 Strata 코드의 고정값으로 확인했습니다.
+> **실제 작업은 `CHECKLIST-strata.md`(저장소: `strata-checklist.md`)만 보고 순서대로 하면 됩니다.** 이 문서는 이유와 배경 설명입니다.
 
 ## 1. 최종 구성 (모델 하나 + 문서 검색은 AnythingLLM 유지)
 
@@ -50,8 +51,11 @@
 
 **받는 방법:**
 1. USB(또는 외장 디스크)를 **exFAT 또는 NTFS**로 포맷합니다. FAT32는 4 GB 넘는 파일을 담지 못합니다. 여유 공간은 32 GB 이상이 필요합니다.
-2. 인터넷 PC에서 아래 주소의 스크립트를 받아 USB에 저장합니다.
-   `https://raw.githubusercontent.com/pyhgoshift/ai-auto-review/claude/air-gapped-llm-deployment-sjrycv/scripts/airgap/download-strata-bundle.ps1`
+2. 인터넷 PC에서 PowerShell을 열고 아래 명령으로 스크립트를 USB에 받습니다.
+   ```
+   curl.exe -L -o E:\download-strata-bundle.ps1 https://raw.githubusercontent.com/pyhgoshift/ai-auto-review/claude/air-gapped-llm-deployment-sjrycv/scripts/airgap/download-strata-bundle.ps1
+   ```
+   `curl.exe`가 없다는 오류가 나면, 같은 주소를 브라우저로 열고 Ctrl+S → 파일 형식 "모든 파일"로 E:\에 저장합니다.
 3. PowerShell을 열고 실행합니다. USB가 E:가 아니면 드라이브 문자를 바꾸세요.
    ```
    powershell -ExecutionPolicy Bypass -File E:\download-strata-bundle.ps1 -Root E:\STRATA-BUNDLE
@@ -97,7 +101,8 @@
 
 1. Strata에서 모델을 Load한 상태로 브라우저 주소창에 `http://127.0.0.1:8080/v1/models`를 입력합니다.
    - 나오는 `"id"` 값이 모델 이름입니다. 화면이 안 뜨면 앱 설정에서 서버 주소(포트)를 확인하세요.
-2. 바탕화면에 `claude-strata.bat` 파일을 만들고 아래 내용을 붙여 넣습니다. `<모델이름>`은 1번의 id로 바꿉니다.
+2. 바탕화면에 `claude-strata.bat` 파일을 만들고 아래 내용을 넣습니다. `<모델이름>`은 1번의 id로 바꿉니다.
+   손으로 만들 필요 없이, 체크리스트 **C7**의 PowerShell 명령을 붙여 넣으면 모델 id까지 채워진 파일이 자동으로 생깁니다.
    ```bat
    @echo off
    set ANTHROPIC_BASE_URL=http://127.0.0.1:8080
@@ -156,13 +161,18 @@ Strata 앱에서 모델을 Load한 상태여야 합니다. **Strata 앱을 닫�
 **순서**
 1. 5장까지 끝내고 며칠 써 봅니다. AnythingLLM에서 따로 보관할 대화가 있으면 미리 내보냅니다.
 2. Strata 앱에서 모델을 Load하고, Ollama도 켜 둡니다(트레이 아이콘). 정리 스크립트가 bge-m3를 확인해야 하기 때문입니다.
-3. USB의 `E:\STRATA-BUNDLE\cleanup-old-llm.ps1`을 `C:\Users\<사용자이름>\Documents\Strata\` 폴더로 복사합니다. 로그도 이 폴더에 남습니다.
-4. Strata 앱에서 새 채팅을 열고 Mode가 **Manual**인지 확인한 뒤, 아래 지시문을 그대로 붙여 넣습니다. `<사용자이름>`은 바꿔 넣으세요.
+3. 정리 스크립트를 `C:\Strata-tools`로 복사합니다. 로그도 이 폴더에 남습니다. PowerShell에 붙여 넣으세요.
+   ```
+   New-Item -ItemType Directory -Force C:\Strata-tools | Out-Null
+   Copy-Item E:\STRATA-BUNDLE\cleanup-old-llm.ps1 C:\Strata-tools\ -Force
+   Unblock-File C:\Strata-tools\cleanup-old-llm.ps1
+   ```
+4. Strata 앱에서 새 채팅을 열고 Mode가 **Manual**인지 확인한 뒤, 아래 지시문을 그대로 붙여 넣습니다.
 
    ```text
-   C:\Users\<사용자이름>\Documents\Strata\cleanup-old-llm.ps1 파일을 먼저 읽고, 무엇을 지우고 무엇을 남기는지 한국어 표로 요약해.
+   C:\Strata-tools\cleanup-old-llm.ps1 파일을 먼저 읽고, 무엇을 지우고 무엇을 남기는지 한국어 표로 요약해.
    그다음 PowerShell 명령
-   powershell -ExecutionPolicy Bypass -File "C:\Users\<사용자이름>\Documents\Strata\cleanup-old-llm.ps1"
+   powershell -ExecutionPolicy Bypass -File "C:\Strata-tools\cleanup-old-llm.ps1"
    를 실행해서(점검만, 아무것도 안 지움) 결과를 [del], [keep], [STOP], [warn] 별로 정리해 보여줘.
    [STOP]이 있으면 원인과 해결 방법만 설명하고 멈춰.
    내가 "진행"이라고 답하면 같은 명령 끝에 -Apply 를 붙여 한 번만 실행하고, 끝나면 로그를 요약해.
