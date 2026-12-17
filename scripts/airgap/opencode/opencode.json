@@ -1,0 +1,32 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "autoupdate": false,
+  "share": "disabled",
+  "enabled_providers": [
+    "strata"
+  ],
+  "model": "strata/qwen4-35b-a3b-compact",
+  "small_model": "strata/qwen4-35b-a3b-compact",
+  "provider": {
+    "strata": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Strata (local)",
+      "options": {
+        "baseURL": "http://127.0.0.1:47831/v1",
+        "apiKey": "local"
+      },
+      "models": {
+        "qwen4-35b-a3b-compact": {
+          "name": "Qwen4 35B-A3B (local)",
+          "limit": {
+            "context": 65536,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
+  "permission": {
+    "webfetch": "deny"
+  }
+}
