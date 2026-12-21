@@ -35,6 +35,11 @@ function Add-UserPath([string]$dir) {
     if (($p -split ';') -notcontains $dir) { [Environment]::SetEnvironmentVariable('Path', ($p.TrimEnd(';') + ';' + $dir).TrimStart(';'), 'User') }
     if (($env:Path -split ';') -notcontains $dir) { $env:Path = $env:Path + ';' + $dir }
 }
+# Run a program without letting its warnings on stderr stop the script (Windows PowerShell 5.1 turns them into errors)
+function Invoke-Quiet([scriptblock]$cmd) {
+    $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try { $out = & $cmd 2>&1 | ForEach-Object { "$_" }; return ,@($out) } finally { $ErrorActionPreference = $eap }
+}
 function First([string]$pattern) { Get-ChildItem -Path $pattern -ErrorAction SilentlyContinue | Select-Object -First 1 }
 
 Step 1 'Checking files'
@@ -98,21 +103,33 @@ if (-not (Test-Path -LiteralPath $argv)) {
     New-Item -ItemType Directory -Path (Split-Path $argv) -Force | Out-Null
     [IO.File]::WriteAllText($argv, "{`n  `"locale`": `"ko`"`n}`n", (New-Object Text.UTF8Encoding($false)))
     Ok 'Korean user interface selected'
-} else { Warn "$argv exists: to get the Korean UI, add  `"locale`": `"ko`"  to it" }
+} else {
+    $txt = [IO.File]::ReadAllText($argv)
+    if ($txt -match '"locale"') { Ok "Korean UI: argv.json already has a locale (left as is)" }
+    else {
+        Copy-Item -LiteralPath $argv -Destination "$argv.bak-$(Get-Date -Format yyyyMMdd-HHmmss)"
+        $i = $txt.IndexOf('{')
+        if ($i -ge 0) {
+            [IO.File]::WriteAllText($argv, $txt.Substring(0, $i + 1) + "`n`t`"locale`": `"ko`"," + $txt.Substring($i + 1), (New-Object Text.UTF8Encoding($false)))
+            Ok 'Korean user interface selected (added to existing argv.json)'
+        } else { Warn "$argv could not be read: to get the Korean UI, add  `"locale`": `"ko`"  to it" }
+    }
+}
 
 Step 4 'VS Code extensions'
 foreach ($v in Get-ChildItem -LiteralPath (Join-Path $src 'vscode\extensions') -Filter *.vsix | Sort-Object Name) {
-    & $code --install-extension $v.FullName --force 2>&1 | Out-Null
+    $null = Invoke-Quiet { & $code --install-extension $v.FullName --force }
     if ($LASTEXITCODE -eq 0) { Ok "extension $($v.BaseName)" } else { Warn "extension $($v.BaseName) failed (exit $LASTEXITCODE)" }
 }
 
 Step 5 'Python and document libraries'
 $py = Join-Path $progs 'ai-python'
 if (-not (Test-Path -LiteralPath "$py\python.exe")) { Copy-Item -LiteralPath (Join-Path $src 'python\runtime') -Destination $py -Recurse }
-& "$py\python.exe" -m pip install --disable-pip-version-check -q --no-index --find-links (Join-Path $src 'python\wheels') -r (Join-Path $src 'python\requirements.txt')
+$pipOut = Invoke-Quiet { & "$py\python.exe" -m pip install --disable-pip-version-check -q --no-index --find-links (Join-Path $src 'python\wheels') -r (Join-Path $src 'python\requirements.txt') }
+if ($LASTEXITCODE -ne 0) { $pipOut | Select-Object -Last 15 | ForEach-Object { Write-Host "  $_" } }
 if ($LASTEXITCODE -ne 0) { throw 'pip install from the USB wheels failed' }
 Add-UserPath $py; Add-UserPath "$py\Scripts"
-$ver = & "$py\python.exe" -c "import markitdown, openpyxl, docx, pptx, pandas, matplotlib, sys; print(sys.version.split()[0])"
+$ver = (Invoke-Quiet { & "$py\python.exe" -c "import markitdown, openpyxl, docx, pptx, pandas, matplotlib, sys; print(sys.version.split()[0])" }) | Select-Object -Last 1
 Ok "Python $ver with markitdown, openpyxl, python-docx, python-pptx, pandas, matplotlib ($py)"
 
 Step 6 'Pandoc'
