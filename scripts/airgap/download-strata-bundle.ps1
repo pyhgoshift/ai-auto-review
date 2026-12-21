@@ -147,7 +147,7 @@ if (-not $VerifyOnly) {
         New-Item -ItemType Directory -Force -Path (Join-Path $Root '5-q4-lite') | Out-Null
         Invoke-WebRequest -UseBasicParsing -Uri ($cleanupUrl -replace 'cleanup-old-llm.ps1$', 'install-q4-lite-engine.bat') -OutFile (Join-Path $Root '5-q4-lite\install-q4-lite-engine.bat')
     } catch { Write-Host "[warn] could not fetch install-q4-lite-engine.bat; copy it from the repo by hand" }
-    foreach ($tool in 'site-survey.ps1', 'acceptance-test.ps1') {
+    foreach ($tool in 'site-survey.ps1', 'acceptance-test.ps1', 'TEST-AI.bat') {
         try {
             New-Item -ItemType Directory -Force -Path (Join-Path $Root 'tools') | Out-Null
             Invoke-WebRequest -UseBasicParsing -Uri ($cleanupUrl -replace 'cleanup-old-llm.ps1$', $tool) -OutFile (Join-Path $Root "tools\$tool")

@@ -18,6 +18,10 @@ echo [0] Getting the newest scripts ...
 for %%F in (download-strata-bundle.ps1 download-rag-addon.ps1 download-opencode.ps1 download-ai-tools.ps1 CHECK-USB.bat MAKE-USB.bat) do (
   powershell.exe -NoProfile -Command "Invoke-WebRequest -UseBasicParsing -Uri '%RAW%/%%F' -OutFile '%ROOT%\%%F.new'; Move-Item -Force '%ROOT%\%%F.new' '%ROOT%\%%F'" || goto :fail
 )
+if not exist "%ROOT%\tools" mkdir "%ROOT%\tools"
+for %%F in (acceptance-test.ps1 TEST-AI.bat site-survey.ps1) do (
+  powershell.exe -NoProfile -Command "Invoke-WebRequest -UseBasicParsing -Uri '%RAW%/%%F' -OutFile '%ROOT%\tools\%%F'" || goto :fail
+)
 if "%PICK%"=="1" (
   echo.
   echo [1] Strata app, engine and Qwen4 model ...
