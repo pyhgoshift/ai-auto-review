@@ -3,6 +3,7 @@
 #   6-rag\OllamaSetup.exe            Ollama installer (runs the bge-m3 embedding model)
 #   6-rag\AnythingLLMDesktop.exe     AnythingLLM desktop installer (documents + chat UI)
 #   6-rag\ollama-models\...          bge-m3 exactly as Ollama stores it (manifest + blobs)
+#   6-rag\INSTALL-RAG.bat           double-click installer for the air-gapped PC (runs install-rag.ps1)
 #   6-rag\SHA256SUMS-rag.txt         hashes of everything above, for the check on the air-gapped PC
 #
 # Run on the INTERNET PC (vendor side). bge-m3 is taken from this PC's own Ollama, so install
@@ -19,7 +20,8 @@ param(
     [switch]$VerifyOnly,
     [string]$EmbedModel = 'bge-m3',
     [string]$OllamaUrl = 'https://github.com/ollama/ollama/releases/latest/download/OllamaSetup.exe',
-    [string]$AnythingUrl = 'https://cdn.anythingllm.com/latest/AnythingLLMDesktop.exe'
+    [string]$AnythingUrl = 'https://cdn.anythingllm.com/latest/AnythingLLMDesktop.exe',
+    [string]$RepoRaw = 'https://raw.githubusercontent.com/pyhgoshift/ai-auto-review/claude/air-gapped-llm-deployment-sjrycv/scripts/airgap'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -83,6 +85,8 @@ $lines = Get-ChildItem -LiteralPath $rag -Recurse -File | Where-Object { $_.Name
     '{0}  {1}' -f (Get-Sha $_.FullName), $_.FullName.Substring($rag.Length + 1)
 }
 $lines | Set-Content -LiteralPath $sums -Encoding ASCII
-if ($PSCommandPath) { Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $Root 'download-rag-addon.ps1') -Force }
+$self = Join-Path (Resolve-Path -LiteralPath $Root).Path 'download-rag-addon.ps1'
+if ($PSCommandPath -and ($PSCommandPath -ne $self)) { Copy-Item -LiteralPath $PSCommandPath -Destination $self -Force }
+foreach ($f in 'install-rag.ps1', 'INSTALL-RAG.bat') { Invoke-WebRequest -UseBasicParsing -Uri "$RepoRaw/$f" -OutFile (Join-Path $rag $f) }
 $lines | ForEach-Object { Write-Host $_ }
 Write-Host 'RAG ADD-ON READY' -ForegroundColor Green

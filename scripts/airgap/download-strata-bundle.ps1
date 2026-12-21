@@ -153,7 +153,8 @@ if (-not $VerifyOnly) {
             Invoke-WebRequest -UseBasicParsing -Uri ($cleanupUrl -replace 'cleanup-old-llm.ps1$', $tool) -OutFile (Join-Path $Root "tools\$tool")
         } catch { Write-Host "[warn] could not fetch $tool; copy it from the repo by hand" }
     }
-    if ($PSCommandPath) { Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $Root 'download-strata-bundle.ps1') -Force }
+    $self = Join-Path (Resolve-Path -LiteralPath $Root).Path 'download-strata-bundle.ps1'
+    if ($PSCommandPath -and ($PSCommandPath -ne $self)) { Copy-Item -LiteralPath $PSCommandPath -Destination $self -Force }
 }
 
 # Final check (also the -VerifyOnly mode on the air-gapped PC)

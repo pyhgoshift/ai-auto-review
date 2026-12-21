@@ -23,6 +23,7 @@ $bad = 0
 foreach ($line in Get-Content -LiteralPath $sums) {
     if (-not $line.Trim()) { continue }
     $h, $f = $line -split '  ', 2
+    if ($f -in @('install-opencode.ps1', 'INSTALL-OpenCode.bat')) { continue }   # the installer may be replaced by a newer copy
     $p = Join-Path $src $f
     if (-not (Test-Path -LiteralPath $p) -or (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLower() -ne $h) {
         Write-Host "  FAIL $f" -ForegroundColor Red; $bad++
@@ -91,7 +92,9 @@ try {
 } catch {
     Write-Host '  Strata is not answering. Start Strata and load the model before using OpenCode.' -ForegroundColor Yellow
 }
-$ver = & (Join-Path $app 'opencode.exe') --version 2>$null
+$ErrorActionPreference = 'Continue'   # PS 5.1: any stderr line from a redirected program would otherwise stop the script
+$ver = (& (Join-Path $app 'opencode.exe') --version 2>$null) | Select-Object -First 1
+$ErrorActionPreference = 'Stop'
 Write-Host ''
 Write-Host "INSTALLED. OpenCode $ver" -ForegroundColor Green
 Write-Host 'Use: put files in Documents\AI-Work, double-click "AI-Work (OpenCode)" on the desktop.'
