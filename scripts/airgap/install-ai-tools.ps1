@@ -4,12 +4,28 @@
 #             Pandoc, WinMerge, draw.io, Buzz model files.
 # Opens the installer window (click through): GanttProject, Buzz.
 # Re-running is safe: finished steps are repeated or skipped.
+# Install location: asks for a drive (Enter = C:). Or give it:  -InstallRoot E:\AI-Programs
+#   Programs, Python, Pandoc and the Whisper model go there. Settings stay in the user profile on C: (small).
 
-param([switch]$SkipInteractive)
+param([switch]$SkipInteractive, [string]$InstallRoot)
 
 $ErrorActionPreference = 'Stop'
 $src = Split-Path -Parent $MyInvocation.MyCommand.Path
-$progs = Join-Path $env:LOCALAPPDATA 'Programs'
+$defaultProgs = Join-Path $env:LOCALAPPDATA 'Programs'
+if (-not $InstallRoot) {
+    Write-Host ''
+    Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Free } | ForEach-Object { Write-Host ("  {0}:  free {1:N1} GB" -f $_.Name, ($_.Free / 1GB)) }
+    Write-Host '  About 5 GB is needed.'
+    $d = Read-Host 'Install to which drive? Type a letter (for example E) and Enter, or just Enter for C'
+    $d = ($d.Trim().TrimEnd(':', '\')).ToUpper()
+    if ($d -and $d -ne 'C') { $InstallRoot = "${d}:\AI-Programs" }
+}
+if ($InstallRoot) {
+    if (-not (Test-Path -LiteralPath ([IO.Path]::GetPathRoot($InstallRoot)))) { throw "Drive of $InstallRoot not found" }
+    New-Item -ItemType Directory -Path $InstallRoot -Force | Out-Null
+    $progs = $InstallRoot
+} else { $progs = $defaultProgs }
+Write-Host "  Installing to $progs" -ForegroundColor Cyan
 $report = New-Object Collections.Generic.List[string]
 function Step($n, $t) { Write-Host ''; Write-Host "[$n/9] $t" -ForegroundColor Cyan }
 function Ok($t) { Write-Host "  OK   $t" -ForegroundColor Green; $report.Add("OK    $t") }
@@ -28,6 +44,7 @@ $bad = 0
 foreach ($line in Get-Content -LiteralPath $sums) {
     if (-not $line.Trim()) { continue }
     $h, $f = $line -split '  ', 2
+    if ($f -in @('install-ai-tools.ps1', 'INSTALL-AI-Tools.bat')) { continue }   # the installer may be replaced by a newer copy
     $p = Join-Path $src $f
     if (-not (Test-Path -LiteralPath $p) -or (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLower() -ne $h) { Write-Host "  FAIL $f" -ForegroundColor Red; $bad++ }
 }
@@ -36,9 +53,12 @@ Get-ChildItem -LiteralPath $src -Recurse -File | ForEach-Object { Unblock-File -
 Ok 'all files match SHA256SUMS-tools.txt'
 
 Step 2 'VS Code'
-$code = Join-Path $progs 'Microsoft VS Code\bin\code.cmd'
+$vsDir = Join-Path $progs 'Microsoft VS Code'
+$code = Join-Path $vsDir 'bin\code.cmd'
+$oldCode = Join-Path $defaultProgs 'Microsoft VS Code\bin\code.cmd'
+if (-not (Test-Path -LiteralPath $code) -and (Test-Path -LiteralPath $oldCode)) { $code = $oldCode; Warn "VS Code is already installed on C: ($oldCode), kept there" }
 if (-not (Test-Path -LiteralPath $code)) {
-    $p = Start-Process -FilePath (Join-Path $src 'vscode\VSCodeUserSetup-x64.exe') -ArgumentList '/VERYSILENT', '/NORESTART', '/MERGETASKS=!runcode,addcontextmenufiles,addcontextmenufolders,addtopath' -Wait -PassThru
+    $p = Start-Process -FilePath (Join-Path $src 'vscode\VSCodeUserSetup-x64.exe') -ArgumentList '/VERYSILENT', '/NORESTART', "/DIR=`"$vsDir`"", '/MERGETASKS=!runcode,addcontextmenufiles,addcontextmenufolders,addtopath' -Wait -PassThru
     if ($p.ExitCode -ne 0) { throw "VS Code installer returned $($p.ExitCode)" }
 }
 if (-not (Test-Path -LiteralPath $code)) { throw "VS Code not found at $code after install" }
@@ -100,15 +120,20 @@ Ok ("Pandoc " + ((& "$pd\pandoc.exe" --version | Select-Object -First 1) -replac
 
 Step 7 'WinMerge and draw.io (silent, per user)'
 $wm = First (Join-Path $src 'winmerge\WinMerge-*-PerUser-Setup.exe')
-$p = Start-Process -FilePath $wm.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -Wait -PassThru
+$p = Start-Process -FilePath $wm.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/DIR=`"$(Join-Path $progs 'WinMerge')`"" -Wait -PassThru
 if ($p.ExitCode -eq 0) { Ok 'WinMerge' } else { Warn "WinMerge installer returned $($p.ExitCode): run $($wm.Name) by hand" }
 $dio = First (Join-Path $src 'drawio\draw.io-*-windows-installer.exe')
-$p = Start-Process -FilePath $dio.FullName -ArgumentList '/S' -Wait -PassThru
+$dioArgs = '/S'; if ($InstallRoot) { $dioArgs = "/S /D=$(Join-Path $progs 'draw.io')" }   # /D= must be last and unquoted
+$p = Start-Process -FilePath $dio.FullName -ArgumentList $dioArgs -Wait -PassThru
 if ($p.ExitCode -eq 0) { Ok 'draw.io' } else { Warn "draw.io installer returned $($p.ExitCode): run $($dio.Name) by hand" }
 
 Step 8 'Buzz model files'
 $cacheSrc = Join-Path $src 'buzz\cache'
 $cacheDst = Join-Path $env:LOCALAPPDATA 'Buzz\Buzz\Cache'
+if ($InstallRoot) {
+    $cacheDst = Join-Path $progs 'Buzz-models'
+    [Environment]::SetEnvironmentVariable('BUZZ_MODEL_ROOT', $cacheDst, 'User')   # Buzz reads its models from here
+}
 if (Test-Path -LiteralPath $cacheSrc) {
     New-Item -ItemType Directory -Path $cacheDst -Force | Out-Null
     & robocopy.exe $cacheSrc $cacheDst /E /NFL /NDL /NJH /NJS /NP | Out-Null
@@ -121,6 +146,7 @@ else {
     foreach ($pat in @('ganttproject\ganttproject-*.exe', 'buzz\Buzz-*-windows.exe')) {
         $f = First (Join-Path $src $pat)
         Write-Host "  Opening $($f.Name): finish its window (choose 'for me only' if asked). This script waits." -ForegroundColor Yellow
+        if ($InstallRoot) { Write-Host "  When it asks for a folder, change the drive to: $progs" -ForegroundColor Yellow }
         $p = Start-Process -FilePath $f.FullName -Wait -PassThru
         if ($p.ExitCode -eq 0) { Ok $f.BaseName } else { Warn "$($f.Name) returned $($p.ExitCode) (cancelled or needs an administrator)" }
     }
