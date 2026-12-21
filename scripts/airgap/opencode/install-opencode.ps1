@@ -64,6 +64,11 @@ foreach ($v in @('OPENCODE_DISABLE_AUTOUPDATE', 'OPENCODE_DISABLE_MODELS_FETCH',
     Set-Item -Path "Env:$v" -Value '1'
     Write-Host "  $v=1"
 }
+# Own history database: an opencode.db left by another OpenCode version stops startup
+# ("Database is not empty and has no session table").
+[Environment]::SetEnvironmentVariable('OPENCODE_DB', 'opencode-airgap.db', 'User')
+$env:OPENCODE_DB = 'opencode-airgap.db'
+Write-Host '  OPENCODE_DB=opencode-airgap.db'
 
 Step 5 'Work folder and desktop shortcut'
 if (-not (Test-Path -LiteralPath $work)) { New-Item -ItemType Directory -Path $work | Out-Null }
