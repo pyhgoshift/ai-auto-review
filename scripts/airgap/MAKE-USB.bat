@@ -15,7 +15,7 @@ choice /c 12 /n /m "Type 1 or 2: "
 set "PICK=%ERRORLEVEL%"
 echo.
 echo [0] Getting the newest scripts ...
-for %%F in (download-strata-bundle.ps1 download-rag-addon.ps1 download-opencode.ps1 download-ai-tools.ps1 CHECK-USB.bat MAKE-USB.bat) do (
+for %%F in (download-strata-bundle.ps1 download-rag-addon.ps1 download-opencode.ps1 download-ai-tools.ps1 CHECK-USB.bat) do (
   powershell.exe -NoProfile -Command "Invoke-WebRequest -UseBasicParsing -Uri '%RAW%/%%F' -OutFile '%ROOT%\%%F.new'; Move-Item -Force '%ROOT%\%%F.new' '%ROOT%\%%F'" || goto :fail
 )
 if not exist "%ROOT%\tools" mkdir "%ROOT%\tools"
