@@ -55,8 +55,16 @@ Ok 'all files match SHA256SUMS-tools.txt'
 Step 2 'VS Code'
 $vsDir = Join-Path $progs 'Microsoft VS Code'
 $code = Join-Path $vsDir 'bin\code.cmd'
-$oldCode = Join-Path $defaultProgs 'Microsoft VS Code\bin\code.cmd'
-if (-not (Test-Path -LiteralPath $code) -and (Test-Path -LiteralPath $oldCode)) { $code = $oldCode; Warn "VS Code is already installed on C: ($oldCode), kept there" }
+if (-not (Test-Path -LiteralPath $code)) {
+    # Use a VS Code that is already installed anywhere (per user, all users, or on PATH) instead of adding a second one
+    $found = @(
+        (Join-Path $defaultProgs 'Microsoft VS Code\bin\code.cmd'),
+        (Join-Path $env:ProgramFiles 'Microsoft VS Code\bin\code.cmd'),
+        (Join-Path ${env:ProgramFiles(x86)} 'Microsoft VS Code\bin\code.cmd'),
+        (Get-Command code.cmd -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source)
+    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+    if ($found) { $code = $found; Ok "VS Code already installed, using it ($found)" }
+}
 if (-not (Test-Path -LiteralPath $code)) {
     $p = Start-Process -FilePath (Join-Path $src 'vscode\VSCodeUserSetup-x64.exe') -ArgumentList '/VERYSILENT', '/NORESTART', "/DIR=`"$vsDir`"", '/MERGETASKS=!runcode,addcontextmenufiles,addcontextmenufolders,addtopath' -Wait -PassThru
     if ($p.ExitCode -ne 0) { throw "VS Code installer returned $($p.ExitCode)" }
