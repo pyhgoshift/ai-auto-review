@@ -7,6 +7,7 @@
 #   7-opencode\config\commands\req-review.md   /req-review : requirements spec (Excel) review command
 #   7-opencode\config\tools\xlsx2csv.ps1, csv2xlsx.ps1   Excel <-> CSV without Microsoft Excel
 #   7-opencode\install-opencode.ps1      installer for the air-gapped PC
+#   7-opencode\INSTALL-OpenCode.bat      double-click installer (runs install-opencode.ps1)
 #   7-opencode\LICENSE-opencode.txt      OpenCode MIT license (must ship with the binary)
 #   7-opencode\SHA256SUMS-opencode.txt   hashes for the check on the air-gapped PC
 #
@@ -86,6 +87,7 @@ $files = [ordered]@{
     'opencode/tools/xlsx2csv.ps1'        = 'config\tools\xlsx2csv.ps1'
     'opencode/tools/csv2xlsx.ps1'        = 'config\tools\csv2xlsx.ps1'
     'opencode/install-opencode.ps1'      = 'install-opencode.ps1'
+    'opencode/INSTALL-OpenCode.bat'      = 'INSTALL-OpenCode.bat'
 }
 foreach ($k in $files.Keys) {
     Invoke-WebRequest -UseBasicParsing -Uri "$RepoRaw/$k" -OutFile (Join-Path $dst $files[$k])

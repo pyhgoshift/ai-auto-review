@@ -12,6 +12,7 @@
 #   winmerge\WinMerge-*-Setup.exe      compare document versions
 #   buzz\Buzz-*-windows.exe            meeting recording -> text (Whisper)
 #   buzz\cache\                        Whisper large-v3-turbo model for Buzz (about 1.6 GB)
+#   INSTALL-AI-Tools.bat               double-click installer (runs install-ai-tools.ps1)
 #   SHA256SUMS-tools.txt               hashes for the check on the air-gapped PC
 #
 # Run on the INTERNET PC (about 3 GB, 10-30 minutes):
@@ -200,6 +201,7 @@ if (-not $SkipBuzzModel) {
 # 9) Installer script, versions and hash list
 Write-Host '[9/9] Installer and hashes ...'
 Invoke-WebRequest -UseBasicParsing -Uri "$RepoRaw/install-ai-tools.ps1" -OutFile "$dst\install-ai-tools.ps1"
+Invoke-WebRequest -UseBasicParsing -Uri "$RepoRaw/INSTALL-AI-Tools.bat" -OutFile "$dst\INSTALL-AI-Tools.bat"
 Invoke-WebRequest -UseBasicParsing -Uri "$RepoRaw/download-ai-tools.ps1" -OutFile (Join-Path $Root 'download-ai-tools.ps1')
 $ver = @("downloaded $(Get-Date -Format 'yyyy-MM-dd HH:mm')", "VS Code $vscVer") + $extInfo + @(
     "Python $PythonVersion", "Pandoc $PandocVersion", "draw.io $DrawioVersion", "GanttProject $GanttVersion",
